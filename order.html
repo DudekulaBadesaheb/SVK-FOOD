@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CVK Foods Orders – Smart Delivery</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <link rel="icon" href="./logo.png" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Routing Machine -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css"
+    />
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+
+    <!-- Razorpay -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+      body {
+        background: #fff7e6;
+        font-family: "Poppins", sans-serif;
+      }
+      .header-title {
+        text-align: center;
+        font-size: 32px;
+        font-weight: 800;
+        color: #ff8c00;
+      }
+      .main-card {
+        background: #fff;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      }
+      .btn-theme {
+        background: #ff8c00;
+        color: #fff;
+      }
+      .btn-theme:hover {
+        background: #e67c00;
+        color: #fff;
+      }
+      #map {
+        height: 300px;
+        width: 100%;
+        border-radius: 15px;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container mt-3 mb-5">
+      <h2 class="header-title"><i class="bi bi-shop"></i> CVK Foods Orders</h2>
+
+      <div class="main-card">
+        <div
+          id="distanceBlockMsg"
+          class="alert alert-danger mt-3 d-none text-center fw-bold"
+        >
+          You are very far, we cannot supply.<br />Contact vendor:
+          <a href="tel:6305465911" class="fw-bold text-danger">📞 6305465911</a>
+        </div>
+
+        <form id="orderForm">
+          <h4><i class="bi bi-person-fill"></i> Customer Details</h4>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text" name="name" class="form-control" required />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Mobile Number</label>
+              <input type="tel" name="contact" class="form-control" required />
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">Email</label>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                class="form-control"
+              />
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">Address</label>
+              <textarea
+                name="address"
+                id="address"
+                class="form-control"
+                rows="2"
+                required
+              ></textarea>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Delivery Date</label>
+              <input
+                type="date"
+                name="date"
+                id="deliveryDate"
+                class="form-control"
+                required
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">GPS Location</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  name="location"
+                  id="locationLink"
+                  class="form-control"
+                  readonly
+                />
+                <button
+                  type="button"
+                  class="btn btn-theme"
+                  onclick="getLocation()"
+                >
+                  <i class="bi bi-geo-alt"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h4><i class="bi bi-geo-alt-fill"></i> Select Location on Map</h4>
+          <div id="map"></div>
+          <hr />
+
+          <h4><i class="bi bi-cart3"></i> Order Items</h4>
+          <button
+            type="button"
+            class="btn btn-success mb-2"
+            onclick="addItem()"
+          >
+            <i class="bi bi-plus-circle"></i> Add Item
+          </button>
+          <div id="cartList"></div>
+          <hr />
+
+          <h4><i class="bi bi-currency-rupee"></i> Delivery & Billing</h4>
+          <p id="distanceInfo" class="fw-bold text-primary">
+            Distance: -- | Charge: --
+          </p>
+          <p id="gstInfo" class="fw-bold text-danger">GST (5%): --</p>
+          <h3 class="text-end" id="totalAmount">Total: ₹0</h3>
+
+          <div class="mt-3">
+            <label class="form-label">Payment Method</label>
+            <select
+              id="paymentMethod"
+              class="form-select"
+              onchange="togglePaymentButtons()"
+              required
+            >
+              <option value="">-- Select --</option>
+              <option value="cod">Cash on Delivery</option>
+              <option value="upi">UPI Payment</option>
+            </select>
+          </div>
+
+          <button
+            type="submit"
+            id="placeOrderBtn"
+            class="btn btn-theme w-100 mt-4"
+          >
+            <i class="bi bi-send-fill"></i> Place Order
+          </button>
+          <button
+            type="button"
+            id="onlinePayBtn"
+            class="btn btn-warning w-100 mt-4 d-none"
+            onclick="payOnline()"
+          >
+            <i class="bi bi-credit-card-fill"></i> Pay Now
+          </button>
+        </form>
+
+        <div id="message" class="alert mt-3 d-none"></div>
+      </div>
+    </div>
+
+    <script>
+      const vendor = { lat: 15.8408821, lon: 77.0796429 };
+      let cart = JSON.parse(localStorage.getItem("eetha_cart") || "[]");
+      let currentDistance = 0,
+        currentCharge = 0;
+      const ORS_PROXY_URL =
+        "https://script.google.com/macros/s/AKfycbwYufOoirOF0vXWRqPdMvQRDQOZad10oOXfpkyKZm92H_tzJk0WizP1qNj0Lr1zSofzpg/exec";
+      const FORM_SUBMIT_URL =
+        "https://script.google.com/macros/s/AKfycbwR7PttuPR7GxTXh5CDXQwQVUrrjsylecp7OdgU_Jv8axGQuMMPzNFXV3HRmICav1KG/exec";
+
+      document.getElementById("email").value =
+        JSON.parse(localStorage.getItem("eetha_user") || "{}").email || "";
+
+      let map = L.map("map").setView([vendor.lat, vendor.lon], 13);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(
+        map,
+      );
+      let marker = null,
+        routeControl = null;
+
+      function getLocation() {
+        navigator.geolocation.getCurrentPosition((pos) =>
+          setLocation(pos.coords.latitude, pos.coords.longitude),
+        );
+      }
+      map.on("click", (e) => setLocation(e.latlng.lat, e.latlng.lng));
+
+      function setLocation(lat, lon) {
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lon]).addTo(map);
+        if (routeControl) map.removeControl(routeControl);
+        routeControl = L.Routing.control({
+          waypoints: [L.latLng(vendor.lat, vendor.lon), L.latLng(lat, lon)],
+          addWaypoints: false,
+          draggableWaypoints: false,
+          show: false,
+        }).addTo(map);
+
+        document.getElementById("locationLink").value = `${lat},${lon}`;
+        fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`,
+        )
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.display_name)
+              document.getElementById("address").value = d.display_name;
+            if (!d.address.state.includes("Andhra Pradesh"))
+              blockBooking("Service not available. Contact vendor directly.");
+          });
+        calcRoadDistance(lat, lon);
+      }
+
+      async function calcRoadDistance(lat, lon) {
+        try {
+          const res = await fetch(
+            `${ORS_PROXY_URL}?vendorLat=${vendor.lat}&vendorLon=${vendor.lon}&destLat=${lat}&destLon=${lon}`,
+          );
+          const data = await res.json();
+          if (data.distance) {
+            currentDistance = data.distance;
+            if (currentDistance <= 1) currentCharge = 10;
+            else if (currentDistance <= 10) currentCharge = 60;
+            else if (currentDistance <= 20) currentCharge = 100;
+            else if (currentDistance <= 40) currentCharge = 200;
+            else if (currentDistance <= 50) currentCharge = 250;
+            else {
+              blockBooking(
+                "Distance exceeds 50 km. Contact vendor: 6305465911",
+              );
+              return;
+            }
+            document.getElementById("distanceInfo").innerHTML =
+              `Distance: ${currentDistance.toFixed(
+                2,
+              )} km | Charge: ₹${currentCharge}`;
+            updateTotal();
+          }
+        } catch {
+          blockBooking("Error fetching road distance. Try again.");
+        }
+      }
+
+      function addItem() {
+        let name = prompt("Item Name?");
+        if (!name) return;
+        let qty = Number(prompt("Quantity?"));
+        let price = Number(prompt("Price?"));
+        cart.push({ name, qty, price });
+        renderCart();
+      }
+      function renderCart() {
+        let list = document.getElementById("cartList");
+        if (cart.length == 0) {
+          list.innerHTML = "<p class='text-muted'>Cart is empty.</p>";
+          document.getElementById("placeOrderBtn").style.display = "none";
+        } else {
+          document.getElementById("placeOrderBtn").style.display = "block";
+        }
+        list.innerHTML = "";
+        cart.forEach((item, i) => {
+          list.innerHTML += `<div class="border p-2 rounded mb-2"><b>${item.name}</b><br>Qty: ${item.qty} × ₹${item.price}<button class="btn btn-danger btn-sm float-end" onclick="removeItem(${i})"><i class="bi bi-trash"></i></button></div>`;
+        });
+        updateTotal();
+      }
+      function removeItem(i) {
+        cart.splice(i, 1);
+        renderCart();
+      }
+      function updateTotal() {
+        let subtotal = cart.reduce((t, i) => t + i.qty * i.price, 0);
+        let gst = subtotal * 0.05;
+        let total = subtotal + gst + currentCharge;
+        document.getElementById("gstInfo").innerHTML =
+          `GST (5%): ₹${gst.toFixed(2)}`;
+        document.getElementById("totalAmount").innerHTML =
+          `Total: ₹${total.toFixed(2)}`;
+      }
+
+      function blockBooking(msg) {
+        let box = document.getElementById("message");
+        box.className = "alert alert-danger";
+        box.textContent = msg;
+        box.classList.remove("d-none");
+        document.getElementById("placeOrderBtn").style.display = "none";
+        document.getElementById("onlinePayBtn").style.display = "none";
+      }
+
+      function togglePaymentButtons() {
+        const method = document.getElementById("paymentMethod").value;
+
+        if (method === "upi") {
+          document.getElementById("placeOrderBtn").style.display = "none";
+          document.getElementById("onlinePayBtn").classList.remove("d-none");
+        } else {
+          document.getElementById("placeOrderBtn").style.display = "block";
+          document.getElementById("onlinePayBtn").classList.add("d-none");
+        }
+      }
+
+      function payOnline() {
+        let totalAmount = parseFloat(
+          document
+            .getElementById("totalAmount")
+            .textContent.replace("Total: ₹", ""),
+        );
+
+        const upiId = "7997739198@ptyes"; // 🔴 CHANGE IF NEEDED
+        const name = "Eethakallu";
+        const txnId = "TXN" + Date.now();
+
+        const upiUrl =
+          `upi://pay?pa=${upiId}` +
+          `&pn=${encodeURIComponent(name)}` +
+          `&am=${totalAmount}` +
+          `&cu=INR` +
+          `&tn=Order ${txnId}`;
+
+        const isMobile = /Android|iPhone/i.test(navigator.userAgent);
+
+        if (isMobile) {
+          // 📱 Mobile → UPI App
+          window.location.href = upiUrl;
+
+          setTimeout(() => {
+            if (confirm("Payment completed successfully?")) {
+              submitOrder(txnId);
+            } else {
+              alert("Payment cancelled");
+            }
+          }, 5000);
+        } else {
+          // 💻 Desktop → QR Code
+          const qr =
+            "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
+            encodeURIComponent(upiUrl);
+
+          const w = window.open("", "_blank");
+          w.document.write(`
+      <h3>Scan with GPay / PhonePe</h3>
+      <img src="${qr}" />
+      <p>After payment return here</p>
+    `);
+
+          setTimeout(() => {
+            if (confirm("Payment completed successfully?")) {
+              submitOrder(txnId);
+            } else {
+              alert("Payment cancelled");
+            }
+          }, 8000);
+        }
+      }
+
+      function submitOrder(paymentId = "") {
+        let fd = new FormData(document.getElementById("orderForm"));
+        fd.append("cart", JSON.stringify(cart));
+        fd.append("distance", currentDistance);
+        fd.append("charge", currentCharge);
+        fd.append("paymentId", paymentId);
+
+        fetch(FORM_SUBMIT_URL, { method: "POST", body: fd })
+          .then((r) => r.json())
+          .then((d) => {
+            let msg = document.getElementById("message");
+            msg.className = "alert alert-success";
+            msg.textContent = "Order Placed! Order ID: " + d.orderId;
+            msg.classList.remove("d-none");
+            document.getElementById("orderForm").reset();
+            cart = [];
+            renderCart();
+          })
+          .catch((err) => {
+            alert("Error submitting order. Try again.");
+            console.error(err);
+          });
+      }
+
+      document
+        .getElementById("placeOrderBtn")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+          submitOrder();
+        });
+
+      renderCart();
+    </script>
+  </body>
+</html>

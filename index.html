@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CVK Food – Pure & Healthy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="./logo.png" />
+
+    <style>
+      :root {
+        --brand: #e67c00;
+        --brand-dark: #cf6d00;
+      }
+      body {
+        font-family: Poppins, sans-serif;
+        background: #fff7e6;
+        margin: 0;
+      }
+
+      /* Splash */
+      #splash {
+        position: fixed;
+        inset: 0;
+        background: #fff7e6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      #splash img {
+        width: 120px;
+        border-radius: 16px;
+      }
+      #splash h2 {
+        color: var(--brand);
+        font-weight: 800;
+        margin-top: 12px;
+      }
+
+      /* Login */
+      #loginBox {
+        display: none;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-box {
+        background: #fff;
+        padding: 25px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 380px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-brand {
+        background: var(--brand);
+        color: #fff;
+        border-radius: 30px;
+      }
+      .btn-brand:hover {
+        background: var(--brand-dark);
+        color: #fff;
+      }
+
+      /* Home */
+      #home {
+        display: none;
+      }
+
+      .hero {
+        text-align: center;
+        padding: 30px 15px;
+      }
+      .hero h1 {
+        color: var(--brand);
+        font-weight: 800;
+      }
+
+      .explore-btn {
+        border: 2px solid var(--brand);
+        color: var(--brand);
+        padding: 12px 30px;
+        border-radius: 30px;
+        font-weight: 600;
+        background: transparent;
+      }
+      .explore-btn:hover {
+        background: var(--brand);
+        color: #fff;
+      }
+
+      .benefit {
+        background: #fff;
+        border-radius: 14px;
+        padding: 15px;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        height: 100%;
+      }
+
+      .benefit i {
+        font-size: 26px;
+        color: var(--brand);
+      }
+
+      .carousel img {
+        height: 220px;
+        object-fit: cover;
+        border-radius: 16px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- SPLASH -->
+    <div id="splash">
+      <img src="./logo.png" alt="Logo" />
+      <h2>SVK FOOD</h2>
+      <p class="text-muted">Pure • Healthy • Natural</p>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginBox">
+      <div class="card-box">
+        <h4 class="text-center mb-3">Login</h4>
+        <input
+          id="loginEmail"
+          type="email"
+          class="form-control mb-3"
+          placeholder="Enter Email"
+        />
+        <button class="btn btn-brand w-100" onclick="login()">Continue</button>
+      </div>
+    </div>
+
+    <!-- HOME -->
+    <div id="home">
+      <!-- Hero -->
+      <div class="hero">
+        <h1>CVK Food</h1>
+        <p class="text-muted">Traditional • Healthy • Fresh Delivery</p>
+
+        <button class="explore-btn mt-3" onclick="goProducts()">
+          <i class="bi bi-basket-fill"></i> Explore Products
+        </button>
+      </div>
+
+      <!-- Slider -->
+      <div class="container mb-4">
+        <div id="homeSlider" class="carousel slide" data-bs-ride="carousel">
+          <div class="carousel-inner">
+            <div class="carousel-item active">
+              <img src="./vegetables.png" class="d-block w-100" />
+            </div>
+            <div class="carousel-item">
+              <img src="./fruits.png" class="d-block w-100" />
+            </div>
+            <div class="carousel-item">
+              <img src="./noveg.png" class="d-block w-100" />
+            </div>
+            <div class="carousel-item">
+              <img src="./fruits.png" class="d-block w-100" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health Benefits -->
+      <div class="container mb-5">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <div class="benefit text-center">
+              <i class="bi bi-heart-pulse-fill"></i>
+              <h6 class="mt-2">Heart Friendly</h6>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="benefit text-center">
+              <i class="bi bi-droplet-fill"></i>
+              <h6 class="mt-2">Hydration</h6>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="benefit text-center">
+              <i class="bi bi-leaf-fill"></i>
+              <h6 class="mt-2">Natural</h6>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="benefit text-center">
+              <i class="bi bi-shield-check"></i>
+              <h6 class="mt-2">Safe & Clean</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <center>
+      <a href="./Admin.html">
+        <button style="border: solid 1px orange"></button
+      ></a>
+    </center>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      /* Splash 4 sec */
+      setTimeout(() => {
+        document.getElementById("splash").style.display = "none";
+        checkLogin();
+      }, 4000);
+
+      function checkLogin() {
+        const user = localStorage.getItem("eetha_user");
+        if (user) {
+          document.getElementById("home").style.display = "block";
+        } else {
+          document.getElementById("loginBox").style.display = "flex";
+        }
+      }
+
+      function login() {
+        const email = document.getElementById("loginEmail").value.trim();
+        if (!email) return alert("Enter Email");
+        localStorage.setItem("eetha_user", JSON.stringify({ email }));
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("home").style.display = "block";
+      }
+
+      function goProducts() {
+        window.location.href = "products.html";
+      }
+    </script>
+  </body>
+</html>
